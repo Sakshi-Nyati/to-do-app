@@ -10,6 +10,7 @@ A small React application that provides basic task management.
 - Delete a task
 - Filter tasks by All, Pending, and Completed (with task counts)
 - Search tasks by title (combines with the status filter)
+- Clear all completed tasks at once (with confirmation)
 - Save tasks in browser LocalStorage
 
 ## Requirements
@@ -33,6 +34,14 @@ A small React application that provides basic task management.
    ```
 
 4. Open the local URL printed in the terminal (usually http://localhost:5173).
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the unit tests for task logic and storage (Node built-in test runner).
 
 ## Current limitations
 

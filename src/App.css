@@ -67,7 +67,9 @@ h1 {
 
 .task-summary {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin: 22px 0 16px;
   color: #697086;
   font-size: 13px;
@@ -134,6 +136,22 @@ h1 {
   border: 0;
   border-radius: 6px;
   cursor: pointer;
+}
+
+.clear-completed {
+  margin-left: auto;
+  padding: 6px 10px;
+  color: #b34c56;
+  background: #fff3f3;
+  border: 0;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.clear-completed:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .task-list {
