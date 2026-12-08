@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
-
-const STORAGE_KEY = "todo-manager-tasks";
+import {
+  clearCompletedTasks,
+  createTask,
+  deleteTask as removeTask,
+  loadTasks,
+  renameTask,
+  saveTasks,
+  toggleTask as flipTask
+} from "./tasks";
 
 function App() {
-  const [tasks, setTasks] = useState(() => {
-    const savedTasks = localStorage.getItem(STORAGE_KEY);
-    return savedTasks ? JSON.parse(savedTasks) : [];
-  });
+  const [tasks, setTasks] = useState(() => loadTasks(localStorage));
   const [taskTitle, setTaskTitle] = useState("");
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -15,39 +19,25 @@ function App() {
   const [editingTitle, setEditingTitle] = useState("");
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    saveTasks(localStorage, tasks);
   }, [tasks]);
 
   function addTask(event) {
     event.preventDefault();
 
-    const title = taskTitle.trim();
-    if (!title) return;
-
-    const newTask = {
-      id: crypto.randomUUID(),
-      title,
-      completed: false
-    };
+    const newTask = createTask(taskTitle);
+    if (!newTask) return;
 
     setTasks((currentTasks) => [...currentTasks, newTask]);
     setTaskTitle("");
   }
 
   function toggleTask(taskId) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === taskId
-          ? { ...task, completed: !task.completed }
-          : task
-      )
-    );
+    setTasks((currentTasks) => flipTask(currentTasks, taskId));
   }
 
   function deleteTask(taskId) {
-    setTasks((currentTasks) =>
-      currentTasks.filter((task) => task.id !== taskId)
-    );
+    setTasks((currentTasks) => removeTask(currentTasks, taskId));
     if (editingId === taskId) cancelEditing();
   }
 
@@ -64,18 +54,29 @@ function App() {
   function saveEdit(event) {
     event.preventDefault();
 
-    const title = editingTitle.trim();
-    if (!title) return;
+    if (!editingTitle.trim()) return;
 
     setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === editingId ? { ...task, title } : task
-      )
+      renameTask(currentTasks, editingId, editingTitle)
     );
     cancelEditing();
   }
 
+  function clearCompleted() {
+    if (!hasCompleted) return;
+    const confirmed = window.confirm(
+      `Remove ${completedCount} completed task${completedCount === 1 ? "" : "s"}? This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setTasks((currentTasks) => clearCompletedTasks(currentTasks));
+    // Cancel an in-progress edit if its task is being removed.
+    const editedTask = tasks.find((task) => task.id === editingId);
+    if (editedTask && editedTask.completed) cancelEditing();
+  }
+
   const completedCount = tasks.filter((task) => task.completed).length;
+  const hasCompleted = completedCount > 0;
   const filterCounts = {
     all: tasks.length,
     pending: tasks.length - completedCount,
@@ -125,6 +126,14 @@ function App() {
         <div className="task-summary">
           <span>{tasks.length} total tasks</span>
           <span>{completedCount} completed</span>
+          <button
+            type="button"
+            className="clear-completed"
+            onClick={clearCompleted}
+            disabled={!hasCompleted}
+          >
+            Clear Completed
+          </button>
         </div>
 
         <nav className="filters" aria-label="Filter tasks">
