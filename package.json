@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite",
+    "build": "vite build",
+    "test": "node --test src/tasks.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
